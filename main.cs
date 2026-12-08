@@ -1,57 +1,141 @@
 using System;
+using System.Collections.Generic;
 
 class Program
 {
-    /*
-    By convention, when there are no top-level statements, 
-    a static method named Main serves as the entry point of a C# program.
-    Both formats compile to the same code.
-    You don't need to use this format—file-based apps and top-level statements
-    are simpler ways to get started.
-    */
-    static void Main()
+ static void PrintTasks(List<TodoTask> tasks)
+ {
+    Console.Clear();
+
+    for (int i = 0; i < tasks.Count; i++)
     {
-        int school = 42;
-        double ok = 42.42;
-        char letter = 'A';
-        // my jokes are so bad
-        string[] bugs_sent_to_production = {"Segfault while memory leaking the .env and crashing every single server"};
-        bool good_at_coding = school == 42 ? true :  false;
-
-        var wathever_the_fack_may_this_be = "its gonna be a string right compiler?";
-
-        Console.WriteLine("\nTell me ur name:");
-        string name = Console.ReadLine();
-
-        Console.WriteLine($"Heyy i´m {name}\n");
-
-        if (good_at_coding)
-        {
-            Console.WriteLine("Of course i am good at coding, tha fack\n");
-        }
-
-        for (int i = 0; i > 5; i++)
-        {
-            Console.WriteLine("Removing C:\"Windows\"System32 \n...");
-        }
-
-        if (bugs_sent_to_production.Length > 0)
-        {
-            Console.WriteLine("i cant stop with this fucking stupid ahh jokes and its 1 am\n");
-        }
-
-        foreach (string bug in bugs_sent_to_production) 
-        {
-            Console.WriteLine($"claude pls fix {bug}\n");
-        }
-
-        /*
-        
-        while (true)
-        {
-            Console.Write("HACKED ");
-        }
-
-        */
+        Console.WriteLine(tasks[i].ToString(i));
+        Console.WriteLine();
     }
+ }
+
+ static void Main()
+ {
+    TaskManager manager = new TaskManager();
+    bool menu = true;
+
+    List<TodoTask> tasks = new()
+    {
+        new TodoTask("Fix login", "Fix authentication bypass", false),
+        new TodoTask("Database crash", "Investigate random database crashes", true),
+        new TodoTask("Memory leak", "Find memory leaks in production", false),
+        new TodoTask("Update API", "Migrate API to version 2", false),
+        new TodoTask("Delete production", "Accidentally delete production database", true)
+    };
+
+    foreach (TodoTask task in tasks)
+    {
+        manager.AddTask(task);
+    }
+
+    while (menu)
+    {
+        Console.Clear();
+        Console.WriteLine("==============================");
+        Console.WriteLine("       TASK MANAGER");
+        Console.WriteLine("==============================");
+        Console.WriteLine();
+        Console.WriteLine("[1] List all tasks");
+        Console.WriteLine("[2] List completed tasks");
+        Console.WriteLine("[3] List pending tasks");
+        Console.WriteLine("[4] Add task");
+        Console.WriteLine("[5] Complete task");
+        Console.WriteLine("[6] Delete task");
+        Console.WriteLine("[0] Exit");
+        Console.WriteLine();
+        Console.Write("Select an option: ");
+
+        try
+        {
+            int option = int.Parse(Console.ReadLine()!);
+
+            if (option == 0)
+            {
+                menu = false;
+                Console.WriteLine("Goodbye!");
+            }
+            else if (option == 1)
+            {
+                PrintTasks(manager.tasks);
+                Console.Write("Press Enter to go back...");
+                Console.ReadLine();
+            }
+            else if (option == 2)
+            {
+                PrintTasks(manager.GetDoneTasks());
+                Console.Write("Press Enter to go back...");
+                Console.ReadLine();
+            }
+            else if (option == 3)
+            {
+                PrintTasks(manager.GetPendingTasks());
+                Console.Write("Press Enter to go back...");
+                Console.ReadLine();
+            }
+            else if (option == 4)
+            {
+                Console.Clear();
+
+                Console.Write("Insert the title for the task: ");
+                string title = Console.ReadLine() ?? "";
+
+                Console.Write("Insert the description for the task: ");
+                string description = Console.ReadLine() ?? "";
+
+                Console.Write("Did you already do this task? (y/n): ");
+                bool isDone = Console.ReadLine()?.ToLower() == "y";
+
+                manager.AddTask(new TodoTask(title, description, isDone));
+            }
+            else if (option == 5)
+            {
+                Console.Clear();
+                PrintTasks(manager.tasks);
+
+                Console.Write("Select the task index to complete: ");
+                int task_id = int.Parse(Console.ReadLine()!);
+
+                if (task_id >= 0 && task_id < manager.tasks.Count)
+                    manager.tasks[task_id].done = true;
+                else
+                    Console.WriteLine("Invalid choice!");
+            }
+            else if (option == 6)
+            {
+                Console.Clear();
+                PrintTasks(manager.tasks);
+
+                Console.Write("Select the task index to delete: ");
+                int task_id = int.Parse(Console.ReadLine()!);
+
+                if (task_id >= 0 && task_id < manager.tasks.Count)
+                    manager.TrashTask(task_id);
+                else
+                    Console.WriteLine("Invalid choice!");
+
+                Console.ReadLine();
+            }
+            else
+            {
+                Console.WriteLine("Invalid option!");
+                Console.ReadLine();
+            }
+        }
+        catch (FormatException)
+        {
+            Console.WriteLine("Please enter a valid number!");
+            Console.ReadLine();
+        }
+        catch (OverflowException)
+        {
+            Console.WriteLine("Number is too large!");
+            Console.ReadLine();
+        }
+    }
+ }
 }
