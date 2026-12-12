@@ -1,3 +1,25 @@
-aprender-c#.csproj
-obj
-bin
+# Segredos / ambiente (o .env.example fica no repo)
+.env
+!.env.example
+
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.log
+
+# Frontend (Node)
+node_modules/
+dist/
+build/
+.next/
+.vite/
+coverage/
+
+# Editores / SO
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

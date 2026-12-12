@@ -1,0 +1,35 @@
+name: sql_server
+
+services:
+  sqlserver:
+    build:
+      context: ./sql_server
+      dockerfile: Dockerfile
+    container_name: sqlserver
+    restart: unless-stopped
+    environment:
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-YourStrong!Passw0rd}
+    ports:
+      - "1433:1433"
+    volumes:
+      - /home/dbotelho/see-sharp/data/sql_server:/var/opt/mssql
+    networks:
+      - dbnet
+
+  adminer:
+    image: adminer:latest
+    container_name: adminer
+    restart: unless-stopped
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      ADMINER_DEFAULT_SERVER: sqlserver
+      ADMINER_DESIGN: pepa-linha
+    ports:
+      - "8080:8080"
+    networks:
+      - dbnet
+
+networks:
+  dbnet:
